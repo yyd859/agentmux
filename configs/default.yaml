@@ -1,0 +1,42 @@
+project:
+  name: "Example Project"
+  root: "./workspace"
+  description: "Example AgentMux configuration"
+
+modules:
+  main:
+    description: "Main application code"
+    directory: "src"
+    files:
+      - "src/**/*.py"
+    dependencies: []
+
+agents:
+  - agent_id: "main_agent"
+    type: "claude"
+    executable: "claude"
+    assigned_modules:
+      - main
+    environment:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+    config:
+      model: "claude-sonnet-4-5"
+      max_tokens: 8000
+
+monitoring:
+  interval_seconds: 900  # 15 minutes
+  git_tracking: true
+  file_watching: true
+  progress_reports: true
+
+coordination:
+  file_locking: true
+  lock_timeout_seconds: 600
+  conflict_detection: true
+  auto_merge: false
+
+workflow:
+  max_concurrent_agents: 3
+  task_timeout_seconds: 3600
+  retry_failed_tasks: true
+  max_retries: 3

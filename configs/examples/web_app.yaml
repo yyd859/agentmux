@@ -1,0 +1,89 @@
+project:
+  name: "E-Commerce Web App"
+  root: "./workspace/ecommerce"
+  description: "Full-stack e-commerce application"
+
+modules:
+  backend_api:
+    description: "REST API backend"
+    directory: "backend/api"
+    files:
+      - "backend/api/**/*.py"
+      - "backend/models/**/*.py"
+    dependencies:
+      - database
+
+  frontend_ui:
+    description: "React frontend"
+    directory: "frontend/src"
+    files:
+      - "frontend/src/**/*.tsx"
+      - "frontend/src/**/*.css"
+    dependencies:
+      - backend_api
+
+  database:
+    description: "Database schemas and migrations"
+    directory: "database"
+    files:
+      - "database/migrations/**/*.sql"
+      - "database/schema.sql"
+    dependencies: []
+
+  authentication:
+    description: "User authentication module"
+    directory: "backend/auth"
+    files:
+      - "backend/auth/**/*.py"
+    dependencies:
+      - database
+
+agents:
+  - agent_id: "claude_backend"
+    type: "claude"
+    executable: "claude"
+    assigned_modules:
+      - backend_api
+      - authentication
+    environment:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+    config:
+      model: "claude-sonnet-4-5"
+      max_tokens: 8000
+
+  - agent_id: "aider_frontend"
+    type: "aider"
+    executable: "aider"
+    assigned_modules:
+      - frontend_ui
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+    config:
+      model: "gpt-4"
+      auto_commits: false
+
+  - agent_id: "codex_database"
+    type: "codex"
+    executable: "codex"
+    assigned_modules:
+      - database
+    environment:
+      OPENAI_API_KEY: "${OPENAI_API_KEY}"
+
+monitoring:
+  interval_seconds: 900  # 15 minutes
+  git_tracking: true
+  file_watching: true
+  progress_reports: true
+
+coordination:
+  file_locking: true
+  lock_timeout_seconds: 600
+  conflict_detection: true
+  auto_merge: false
+
+workflow:
+  max_concurrent_agents: 3
+  task_timeout_seconds: 3600
+  retry_failed_tasks: true
+  max_retries: 3
